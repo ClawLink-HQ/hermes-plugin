@@ -47,7 +47,7 @@ class SkillContractTests(unittest.TestCase):
 
     def test_skill_version_is_current(self) -> None:
         text = SKILL_PATH.read_text()
-        self.assertIn("version: 0.1.3", text)
+        self.assertIn("version: 0.1.4", text)
 
 
 if __name__ == "__main__":

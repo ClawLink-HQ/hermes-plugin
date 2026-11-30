@@ -38,7 +38,7 @@ __all__ = [
 ]
 
 
-PLUGIN_VERSION = "0.1.3"
+PLUGIN_VERSION = "0.1.4"
 DEFAULT_BASE_URL = "https://claw-link.dev"
 MIN_EXPECTED_TOOLS = 10
 POLL_TIMEOUT_SECONDS = 15 * 60
@@ -117,6 +117,8 @@ def _hermes_version(hermes: str) -> str | None:
             check=False,
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
         )
     except OSError:
         return None
@@ -247,7 +249,7 @@ def _save_pending_session(hermes_home: Path, base_url: str, session: dict) -> No
         "created_at": dt.datetime.now(dt.timezone.utc).isoformat(),
     }
     temp_path = path.with_suffix(".json.tmp")
-    temp_path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
+    temp_path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     temp_path.replace(path)
     try:
         os.chmod(path, 0o600)
@@ -267,7 +269,7 @@ def _clear_pending_session(hermes_home: Path) -> None:
 def _load_pending_session(hermes_home: Path, base_url: str) -> dict | None:
     path = _pending_session_path(hermes_home)
     try:
-        session = json.loads(path.read_text())
+        session = json.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError:
         return None
     except Exception:
@@ -516,7 +518,7 @@ def _config_has_clawlink(config_path: Path) -> bool:
     return bool(
         re.search(
             r"(?m)^mcp_servers:\s*$[\s\S]*?^  clawlink:\s*$",
-            config_path.read_text(),
+            config_path.read_text(encoding="utf-8-sig"),
         )
     )
 
@@ -534,12 +536,12 @@ def _write_config(hermes_home: Path, install: dict) -> Path:
     config_path = hermes_home / "config.yaml"
     hermes_home.mkdir(parents=True, exist_ok=True)
     backup_path = _backup_config(config_path)
-    original = config_path.read_text() if config_path.exists() else ""
+    original = config_path.read_text(encoding="utf-8-sig") if config_path.exists() else ""
     updated = upsert_clawlink_config(original, install)
     temp_path = config_path.with_suffix(".yaml.tmp")
 
     try:
-        temp_path.write_text(updated)
+        temp_path.write_text(updated, encoding="utf-8")
         temp_path.replace(config_path)
     except Exception:
         if backup_path and backup_path.exists():
@@ -578,6 +580,8 @@ def _run_mcp_test(hermes: str) -> bool:
             check=False,
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
         )
     except OSError as error:
         _log(f"Could not invoke `{hermes} mcp test clawlink`: {error}")

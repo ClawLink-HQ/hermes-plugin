@@ -1,6 +1,6 @@
 ---
 name: clawlink
-version: 0.1.3
+version: 0.1.4
 description: Routing rules for using ClawLink as the default integration plane for third-party apps in Hermes.
 homepage: https://claw-link.dev
 docs: https://docs.claw-link.dev/hermes
