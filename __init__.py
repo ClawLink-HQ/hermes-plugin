@@ -20,6 +20,7 @@ from . import bootstrap
 
 PLUGIN_NAME = "clawlink"
 PLUGIN_VERSION = bootstrap.PLUGIN_VERSION
+SKILL_DESCRIPTION = "Use the user's apps and read live public data (ClawLink)."
 
 
 def _slash_help() -> str:
@@ -150,8 +151,22 @@ def register(ctx) -> None:
     # ---- Bundled routing skill ------------------------------------------
     skill_path = Path(__file__).parent / "skills" / "clawlink.md"
     if skill_path.exists():
+        # Hermes lists a plugin skill in the system prompt as `name: description`
+        # and reads the description from this argument only (not from the
+        # file's frontmatter). Without it the row is a bare `clawlink:clawlink`.
+        # The row is cut at 60 chars by default, so keep the text under that.
         try:
-            ctx.register_skill(name=PLUGIN_NAME, path=str(skill_path))
+            ctx.register_skill(
+                name=PLUGIN_NAME,
+                path=str(skill_path),
+                description=SKILL_DESCRIPTION,
+            )
+        except TypeError:
+            # Hermes versions whose register_skill takes no description.
+            try:
+                ctx.register_skill(name=PLUGIN_NAME, path=str(skill_path))
+            except Exception:
+                pass
         except Exception:
             # Older Hermes versions may not expose register_skill yet — the
             # plugin still works without the bundled skill.

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "clawlink-hermes-plugin"
-version = "0.1.4"
+version = "0.1.5"
 description = "ClawLink for Hermes Agent — connect 1,000+ third-party apps through one MCP server."
 readme = "README.md"
 license = { text = "MIT" }

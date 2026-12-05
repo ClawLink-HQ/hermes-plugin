@@ -75,6 +75,8 @@ mcp_servers:
 
 Existing config is backed up to `config.yaml.bak.<timestamp>` before any change. If the write fails, the backup is restored automatically.
 
+The plugin does not write to Hermes memory. After pairing, `finish` prints one line for the agent to save, so that later sessions use ClawLink first for your apps and for live public data (social posts, prices, shopping, places). The same line is in the bundled skill under "Memory seed".
+
 ## Requirements
 
 - Hermes Agent installed and on `PATH`.
